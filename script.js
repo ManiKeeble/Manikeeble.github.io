@@ -299,7 +299,7 @@ function buildProjects(c){
     }
     st.children[0].textContent=PROJECTS.length+" object(s)";
   }
-  var st=statusBar([PROJECTS.length+" object(s)","Replace with your own"]);
+  var st=statusBar([PROJECTS.length+" object(s)","I'd Love to add more projects here!"]);
   c.append(list,det,st);
   select(0);
 }
