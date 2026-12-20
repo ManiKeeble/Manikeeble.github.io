@@ -9,15 +9,22 @@ var CV_FILE = "INSERT_FILE_HERE";
 var DESCRIPTION = "I build software and take photographs. This desktop collects what I have made: code projects, photo sets and experiments. Double-click an icon to open it.";
 function isSet(v){return !!v && String(v).indexOf("INSERT_")<0;}
 var PROJECTS = [
-  {name:"Example", type:"Web app", stack:"JavaScript, HTML, CSS", desc:"This is a ", url:"INSERT_URL_HERE"},
-  {name:"Another Example", type:"Type", stack:"Language(s)", desc:"Description", url:"https://www.google.com"},
+  {name:"This Website!", type:"Web app", stack:"JavaScript, HTML, CSS", desc:"This is a personal portfolio website, that I created with the help of claude code", url:"https://github.com/ManiKeeble/Manikeeble.github.io"},
+  {name:"Another Example", type:"Type", stack:"Language(s)", desc:"Description", url:"INSERT_URL_HERE"},
 ];
 /* Photos: image files in a "photos" folder next to index.html,
    Entries left as INSERT_FILE_HERE show a stand-in picture.*/
 var PHOTOS = [
-  {title:"Photo title 1", file:"photos/INSERT_FILE_HERE", kind:"mountain", hue:210},
-  {title:"Photo title 2", file:"photos/INSERT_FILE_HERE", kind:"city", hue:260},
+    {title:"Example Of Generated Photo", file:"photos/INSERT_FILE_HERE", kind:"mountain", hue:210},
+    {title:"Airplane Parts", file:"photos/Airplane-Parts.jpg", kind:"mountain", hue:210},
+    {title:"Abstract Building", file:"photos/Building.jpg", kind:"city", hue:260},
+    {title:"Cloud Front", file:"photos/Cloud-Front.jpg", kind:"sky", hue:260},
+    {title:"Colourful Sheep", file:"photos/Colourful-Sheep.jpg", kind:"mountain", hue:260},
+    {title:"Kaliber Escort", file:"photos/Kaliber-Escort.jpg", kind:"city", hue:210},
+    {title:"Vegetation", file:"photos/Vegetation.jpg", kind:"mountain", hue:210},
 ];
+/* Message shown when the Photography window opens. */
+var PHOTO_NOTICE = "The photos here are shown at a lower quality to keep this page fast. Full-resolution versions are available on my Flickr profile (linked in the contact section).";
 /* Profile picture, shown in About Me (a square image works best). */
 var AVATAR = "INSERT_FILE_HERE";
 /* The logo on the Start button (a small square PNG, SVG or GIF, about 16 to 32 px). */
@@ -25,6 +32,7 @@ var START_LOGO = "INSERT_FILE_HERE";
 var CONTACT = [
   {id:"c-mail", label:"Email", value:"manikeeble@gmail.com"},
   {id:"c-git", label:"GitHub", value:"https://github.com/ManiKeeble"},
+  {id:"c-flickr", label:"Flickr", value:"https://www.flickr.com/people/202542362@N08/"},
 ];
 
 /* ---------- helpers ---------- */
@@ -53,13 +61,18 @@ function photoSrc(kind,h){
   var sky="hsl("+h+",60%,68%)", sky2="hsl("+((h+30)%360)+",70%,86%)";
   var g1="hsl("+h+",35%,30%)", g2="hsl("+h+",30%,18%)", sun="hsl("+((h+50)%360)+",95%,90%)";
   var s="";
+  //mountains
   if(kind==="mountain"){
     s='<circle cx="230" cy="52" r="22" fill="'+sun+'"/><polygon points="0,200 0,130 60,70 110,125 160,90 230,160 300,110 300,200" fill="'+g1+'"/><polygon points="0,200 0,165 70,130 140,170 210,140 300,175 300,200" fill="'+g2+'"/>';
-  } else if(kind==="city"){
+  }
+  //city skyline 
+  else if(kind==="city"){
     var b=[[10,34,90],[48,26,120],[78,40,70],[122,30,140],[156,36,100],[196,28,125],[228,38,80],[270,30,110]];
     s='<circle cx="60" cy="48" r="20" fill="'+sun+'"/>';
     b.forEach(function(r,i){s+='<rect x="'+r[0]+'" y="'+(200-r[2])+'" width="'+r[1]+'" height="'+r[2]+'" fill="'+(i%2?g1:g2)+'"/>';});
-  } else {
+  } 
+  //default: flat ground
+  else {
     s='<circle cx="150" cy="112" r="34" fill="'+sun+'"/><rect y="118" width="300" height="82" fill="'+g1+'"/><path d="M0 134h300M0 150h300M0 168h300M0 188h300" stroke="'+sky2+'" stroke-opacity=".5" stroke-width="2"/>';
   }
   var x='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 200"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+sky+'"/><stop offset="1" stop-color="'+sky2+'"/></linearGradient></defs><rect width="300" height="200" fill="url(#g)"/>'+s+'</svg>';
@@ -291,6 +304,24 @@ function buildProjects(c){
   select(0);
 }
 
+function showNotice(c,title,text){
+  var win=c.parentNode;
+  var back=el("div","msg-back");
+  back.innerHTML='<div class="msg" role="alertdialog" aria-modal="true">'+
+    '<div class="titlebar"><span class="ttl"></span><span class="tbtns"><button class="tb" aria-label="Close">&#215;</button></span></div>'+
+    '<div class="msg-body"><svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="#fff" stroke="#000080" stroke-width="2"/><rect x="14" y="13" width="4" height="10" fill="#000080"/><rect x="14" y="8" width="4" height="3" fill="#000080"/></svg><p></p></div>'+
+    '<div class="msg-actions"><button class="btn">OK</button></div></div>';
+  $(".ttl",back).textContent=title;
+  $("p",back).textContent=text;
+  function close(){back.remove();}
+  $(".tb",back).addEventListener("click",close);
+  var ok=$(".btn",back);
+  ok.addEventListener("click",close);
+  back.addEventListener("keydown",function(e){if(e.key==="Escape")close();});
+  win.append(back);
+  ok.focus();
+}
+
 function buildPhotos(c){
   c.style.padding="4px";
   c.append(addrBar("C:\\Portfolio\\Photography"));
@@ -304,7 +335,8 @@ function buildPhotos(c){
     b.addEventListener("click",function(){openPhoto(i);});
     g.append(b);
   });
-  c.append(g,statusBar([PHOTOS.length+" picture(s)",""]));
+    c.append(g,statusBar([PHOTOS.length+" picture(s)",""]));
+    showNotice(c,"Photography",PHOTO_NOTICE);
 }
 function openPhoto(i){
   var w=openWindow({id:"photo",title:"Photo Viewer",icon:I.camera,w:520,h:420,build:function(c,win){
